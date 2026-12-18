@@ -1,0 +1,6 @@
+{
+  "name": "Gerador de Roteiros — Rádio IFRN 95,3 FM",
+  "description": "Central de produção radiofônica da Rádio IFRN 95,3 FM com quatro módulos editoriais, gestão e rastreabilidade de fontes e validação automática de roteiros.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
