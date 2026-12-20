@@ -15,9 +15,8 @@ import type { CinemaNewsItem, PlanoSequenciaForm } from '../types';
 import { formatDuration, formatIsoDatePtBr, getSuggestedEditorialWeek } from '../lib/validators';
 import { safeHref } from '../lib/urlSafety';
 
-const inputClass =
-  'w-full rounded-md border border-[#CFD5CE] bg-white px-3 py-2 text-sm text-[#141816] placeholder:text-[#8A928C] focus:border-[#0D6B3A] focus:outline-none';
-const labelClass = 'block text-xs font-semibold text-[#343C37] mb-1';
+const inputClass = 'gr-input';
+const labelClass = 'gr-label';
 
 export function PlanoSequenciaPanel({
   form,
@@ -151,17 +150,17 @@ export function PlanoSequenciaPanel({
   return (
     <div className="space-y-5">
       {/* PARTE 1 — CONTEÚDO PRINCIPAL */}
-      <section className="rounded-lg border border-[#DDE1DC] bg-white">
-        <div className="border-b border-[#E7EAE6] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+      <section className="gr-card">
+        <div className="border-b border-[#E8E4D8] dark:border-[#255240] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-[#141816]">
+            <h2 className="text-base font-bold text-[#102C22] dark:text-[#F7F5EE]">
               Parte 1 — Conteúdo Principal sobre Cinema
             </h2>
-            <p className="mt-0.5 text-xs text-[#5E6760]">
+            <p className="mt-0.5 text-xs text-[#586F64] dark:text-[#9CB4A8]">
               Escolha o formato desta edição. O programa não precisa ser resenha de filme em todos os episódios.
             </p>
           </div>
-          <span className="text-xs font-medium text-[#525B55] tabular-nums">
+          <span className="text-xs font-medium text-[#374E44] dark:text-[#D4DFD8] tabular-nums">
             Meta Parte 1: {formatDuration(form.tempoParte1Segundos)}
           </span>
         </div>
@@ -176,20 +175,22 @@ export function PlanoSequenciaPanel({
               onClick={() => onChange({ ...form, formatoParte1: 'filme' })}
               className={`flex items-start gap-3 rounded-lg border p-4 text-left transition-colors ${
                 form.formatoParte1 === 'filme'
-                  ? 'border-[#0D6B3A] bg-[#0D6B3A]/5'
-                  : 'border-[#DCE0DB] bg-white hover:bg-[#FAFBF9]'
+                  ? 'border-[#E53935] bg-[#E53935]/8 dark:bg-[#E53935]/15'
+                  : 'border-[#DCD8CB] dark:border-[#255240] bg-white dark:bg-[#122F24] hover:bg-[#FBF9F4] dark:hover:bg-[#1B4234]/60'
               }`}
             >
               <Film
                 className={`h-5 w-5 shrink-0 mt-0.5 ${
-                  form.formatoParte1 === 'filme' ? 'text-[#0D6B3A]' : 'text-[#525B55]'
+                  form.formatoParte1 === 'filme'
+                    ? 'text-[#C12724] dark:text-[#FFC629]'
+                    : 'text-[#586F64] dark:text-[#9CB4A8]'
                 }`}
               />
               <div>
-                <div className="text-sm font-bold text-[#141816]">
+                <div className="text-sm font-bold text-[#102C22] dark:text-[#F7F5EE]">
                   Filme em destaque — Resenha / Crítica
                 </div>
-                <p className="mt-0.5 text-xs text-[#5E6760]">
+                <p className="mt-0.5 text-xs text-[#586F64] dark:text-[#9CB4A8]">
                   Análise contextualizada e opinião editorial sobre uma obra específica.
                 </p>
               </div>
@@ -202,20 +203,22 @@ export function PlanoSequenciaPanel({
               onClick={() => onChange({ ...form, formatoParte1: 'tematico' })}
               className={`flex items-start gap-3 rounded-lg border p-4 text-left transition-colors ${
                 form.formatoParte1 === 'tematico'
-                  ? 'border-[#0D6B3A] bg-[#0D6B3A]/5'
-                  : 'border-[#DCE0DB] bg-white hover:bg-[#FAFBF9]'
+                  ? 'border-[#E53935] bg-[#E53935]/8 dark:bg-[#E53935]/15'
+                  : 'border-[#DCD8CB] dark:border-[#255240] bg-white dark:bg-[#122F24] hover:bg-[#FBF9F4] dark:hover:bg-[#1B4234]/60'
               }`}
             >
               <ListOrdered
                 className={`h-5 w-5 shrink-0 mt-0.5 ${
-                  form.formatoParte1 === 'tematico' ? 'text-[#0D6B3A]' : 'text-[#525B55]'
+                  form.formatoParte1 === 'tematico'
+                    ? 'text-[#C12724] dark:text-[#FFC629]'
+                    : 'text-[#586F64] dark:text-[#9CB4A8]'
                 }`}
               />
               <div>
-                <div className="text-sm font-bold text-[#141816]">
+                <div className="text-sm font-bold text-[#102C22] dark:text-[#F7F5EE]">
                   Episódio temático — Lista / Ranking / Análise
                 </div>
-                <p className="mt-0.5 text-xs text-[#5E6760]">
+                <p className="mt-0.5 text-xs text-[#586F64] dark:text-[#9CB4A8]">
                   Seleções por franquia, diretor, gênero, período, movimento ou comparação.
                 </p>
               </div>
@@ -397,24 +400,24 @@ export function PlanoSequenciaPanel({
       </section>
 
       {/* PARTE 2 — GIRO SEMANAL DE NOTÍCIAS (OBRIGATÓRIO) */}
-      <section className="rounded-lg border border-[#DDE1DC] bg-white">
-        <div className="border-b border-[#E7EAE6] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+      <section className="gr-card">
+        <div className="border-b border-[#E8E4D8] dark:border-[#255240] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-[#141816]">
+            <h2 className="text-base font-bold text-[#102C22] dark:text-[#F7F5EE]">
               Parte 2 — Giro de Notícias da Semana (Obrigatório)
             </h2>
-            <p className="mt-0.5 text-xs text-[#5E6760]">
+            <p className="mt-0.5 text-xs text-[#586F64] dark:text-[#9CB4A8]">
               {selectedNewsCount} selecionada(s) · Presente em todos os episódios do Plano Sequência (não pode ser removida).
             </p>
           </div>
-          <span className="text-xs font-medium text-[#525B55] tabular-nums">
+          <span className="text-xs font-medium text-[#374E44] dark:text-[#D4DFD8] tabular-nums">
             Meta Parte 2: {formatDuration(form.tempoParte2Segundos)}
           </span>
         </div>
 
         <div className="p-5 space-y-4">
           {/* Reference Week & Web Search */}
-          <div className="grid gap-3 md:grid-cols-[160px_160px_1fr_auto_auto] items-end rounded-md border border-[#E5E8E4] bg-[#FAFBF9] p-3.5">
+          <div className="grid gap-3 md:grid-cols-[160px_160px_1fr_auto_auto] items-end rounded-md border border-[#E8E4D8] dark:border-[#255240] bg-[#FBF9F4] dark:bg-[#122F24] p-3.5">
             <div>
               <label htmlFor="ps-sem-ini" className={labelClass}>Início da semana</label>
               <input
@@ -452,7 +455,7 @@ export function PlanoSequenciaPanel({
                 const w = getSuggestedEditorialWeek();
                 onChange({ ...form, semanaInicio: w.start, semanaFim: w.end });
               }}
-              className="rounded-md border border-[#CFD5CE] bg-white px-3 py-2 text-xs font-medium text-[#3C443F] hover:bg-[#F2F4F1] whitespace-nowrap"
+              className="gr-btn-secondary px-3 py-2 text-xs whitespace-nowrap"
             >
               Semana atual
             </button>
@@ -460,7 +463,7 @@ export function PlanoSequenciaPanel({
               type="button"
               disabled={searchingNews}
               onClick={() => void handleSearchNews()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#0D6B3A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#09522C] disabled:opacity-50 whitespace-nowrap"
+              className="gr-btn-primary px-3.5 py-2 text-xs disabled:opacity-50 whitespace-nowrap"
             >
               {searchingNews ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
               {searchingNews ? 'Buscando...' : 'Buscar notícias'}
@@ -468,17 +471,17 @@ export function PlanoSequenciaPanel({
           </div>
 
           {form.giroAviso && (
-            <div className="flex items-start gap-2 rounded-md border border-[#F2DFB4] bg-[#FFFBEB] px-3 py-2 text-xs text-[#78350F]">
-              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#B45309]" />
+            <div className="flex items-start gap-2 rounded-md border border-[#FFC629]/60 bg-[#FFC629]/15 dark:bg-[#FFC629]/10 px-3 py-2 text-xs text-[#6B4100] dark:text-[#FFE08A]">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#B54E00] dark:text-[#FFC629]" />
               <span>{form.giroAviso}</span>
             </div>
           )}
 
           {/* Add manual news button & form */}
-          <div className="flex justify-between items-center">
-            <span className="text-xs text-[#5E6760]">
+          <div className="flex flex-wrap justify-between items-center gap-2">
+            <span className="text-xs text-[#586F64] dark:text-[#9CB4A8]">
               Origem do giro:{' '}
-              <strong className="text-[#141816]">
+              <strong className="text-[#102C22] dark:text-[#F7F5EE]">
                 {form.giroOrigemResumo === 'pesquisa_web'
                   ? 'Pesquisa na web com fundamentação'
                   : form.giroOrigemResumo === 'somente_equipe'
@@ -491,7 +494,7 @@ export function PlanoSequenciaPanel({
             <button
               type="button"
               onClick={() => setShowManualNews((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#CFD5CE] bg-white px-3 py-1.5 text-xs font-semibold text-[#141816] hover:bg-[#F5F7F4]"
+              className="gr-btn-secondary px-3 py-1.5 text-xs"
             >
               <Plus className="h-3.5 w-3.5" />
               Adicionar notícia manual
@@ -499,7 +502,7 @@ export function PlanoSequenciaPanel({
           </div>
 
           {showManualNews && (
-            <div className="rounded-md border border-[#D4DAD3] bg-[#FCFDFB] p-4 space-y-3">
+            <div className="rounded-md border border-[#DCD8CB] dark:border-[#255240] bg-[#FBF9F4] dark:bg-[#122F24] p-4 space-y-3">
               <div className="grid gap-3 md:grid-cols-2">
                 <div>
                   <label className={labelClass}>Manchete / título</label>
@@ -539,10 +542,14 @@ export function PlanoSequenciaPanel({
                 className={inputClass}
               />
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setShowManualNews(false)} className="rounded-md px-3 py-1.5 text-xs font-medium text-[#525B55] hover:bg-[#ECEFED]">
+                <button
+                  type="button"
+                  onClick={() => setShowManualNews(false)}
+                  className="rounded-md px-3 py-1.5 text-xs font-medium text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234]"
+                >
                   Cancelar
                 </button>
-                <button type="button" onClick={handleAddManualNews} className="rounded-md bg-[#0D6B3A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#09522C]">
+                <button type="button" onClick={handleAddManualNews} className="gr-btn-primary px-3.5 py-1.5 text-xs">
                   Incluir no giro
                 </button>
               </div>
@@ -551,13 +558,13 @@ export function PlanoSequenciaPanel({
 
           {/* News List */}
           {form.noticias.length === 0 ? (
-            <div className="rounded-md border border-dashed border-[#CFD5CE] px-4 py-6 text-center text-xs text-[#68726B]">
+            <div className="rounded-md border border-dashed border-[#DCD8CB] dark:border-[#255240] px-4 py-6 text-center text-xs text-[#586F64] dark:text-[#9CB4A8]">
               Nenhuma notícia no giro ainda. Clique em <strong>Buscar notícias</strong> para pesquisar o período de {formatIsoDatePtBr(form.semanaInicio)} a {formatIsoDatePtBr(form.semanaFim)} ou adicione notícias fornecidas pela equipe.
             </div>
           ) : (
-            <div className="divide-y divide-[#E7EAE6] rounded-md border border-[#E2E6E1]">
+            <div className="divide-y divide-[#E8E4D8] dark:divide-[#255240] rounded-md border border-[#E8E4D8] dark:border-[#255240]">
               {form.noticias.map((item, idx) => (
-                <div key={item.id} className="p-3.5 space-y-2 hover:bg-[#FAFBF9]">
+                <div key={item.id} className="p-3.5 space-y-2 hover:bg-[#FBF9F4] dark:hover:bg-[#1B4234]/40 transition-colors">
                   <div className="flex items-start gap-3">
                     <input
                       type="checkbox"
@@ -571,7 +578,7 @@ export function PlanoSequenciaPanel({
                         })
                       }
                       aria-label={`Selecionar notícia ${item.titulo}`}
-                      className="mt-1 h-4 w-4 accent-[#0D6B3A]"
+                      className="mt-1 h-4 w-4 accent-[#174C36] dark:accent-[#8BCF36]"
                     />
                     <div className="flex-1 min-w-0 space-y-1.5">
                       <input
@@ -586,7 +593,7 @@ export function PlanoSequenciaPanel({
                           })
                         }
                         aria-label={`Título da notícia ${idx + 1}`}
-                        className="w-full rounded border border-transparent hover:border-[#CFD5CE] focus:border-[#0D6B3A] bg-transparent px-1 py-0.5 text-sm font-semibold text-[#141816]"
+                        className="w-full rounded border border-transparent hover:border-[#DCD8CB] dark:hover:border-[#255240] focus:border-[#2E8B3C] dark:focus:border-[#FFC629] bg-transparent px-1 py-0.5 text-sm font-semibold text-[#102C22] dark:text-[#F7F5EE] focus:outline-none"
                       />
                       <textarea
                         rows={2}
@@ -600,10 +607,10 @@ export function PlanoSequenciaPanel({
                           })
                         }
                         aria-label={`Resumo da notícia ${idx + 1}`}
-                        className="w-full rounded border border-[#E2E6E1] bg-white px-2.5 py-1.5 text-xs text-[#2B332E]"
+                        className="gr-input text-xs"
                       />
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5E6760] tabular-nums">
-                        <span className="font-semibold text-[#343C37]">{item.fonteNome}</span>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#586F64] dark:text-[#9CB4A8] tabular-nums">
+                        <span className="font-semibold text-[#102C22] dark:text-[#F7F5EE]">{item.fonteNome}</span>
                         <span>
                           {item.origem === 'pesquisa_web' ? 'Pesquisa web' : 'Fornecida pela equipe'}
                         </span>
@@ -616,14 +623,14 @@ export function PlanoSequenciaPanel({
                             href={safeHref(item.fonteUrl)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[#0D6B3A] hover:underline"
+                            className="inline-flex items-center gap-1 font-medium text-[#174C36] dark:text-[#8BCF36] hover:underline"
                           >
                             Abrir fonte <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
                       </div>
                       {item.divergencia && (
-                        <p className="text-[11px] text-[#B45309] font-medium">
+                        <p className="text-[11px] text-[#B54E00] dark:text-[#FFC629] font-medium">
                           Divergência sinalizada: {item.divergencia}
                         </p>
                       )}
@@ -634,7 +641,7 @@ export function PlanoSequenciaPanel({
                         disabled={idx === 0}
                         onClick={() => moveNews(idx, -1)}
                         aria-label="Subir notícia"
-                        className="rounded p-1 text-[#525B55] hover:bg-[#ECEFED] disabled:opacity-30"
+                        className="rounded p-1 text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234] disabled:opacity-30"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
                       </button>
@@ -643,7 +650,7 @@ export function PlanoSequenciaPanel({
                         disabled={idx === form.noticias.length - 1}
                         onClick={() => moveNews(idx, 1)}
                         aria-label="Descer notícia"
-                        className="rounded p-1 text-[#525B55] hover:bg-[#ECEFED] disabled:opacity-30"
+                        className="rounded p-1 text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234] disabled:opacity-30"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
                       </button>
@@ -656,7 +663,7 @@ export function PlanoSequenciaPanel({
                           })
                         }
                         aria-label={`Excluir notícia ${item.titulo}`}
-                        className="rounded p-1 text-[#B91C1C] hover:bg-[#FEE2E2]/60"
+                        className="rounded p-1 text-[#C12724] dark:text-[#FF7875] hover:bg-[#E53935]/10"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -668,21 +675,23 @@ export function PlanoSequenciaPanel({
           )}
 
           {/* Flexible Time Budget & Editable Framing */}
-          <div className="border-t border-[#E5E8E4] pt-4 space-y-4">
+          <div className="border-t border-[#E8E4D8] dark:border-[#255240] pt-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#141816]">
+              <span className="text-xs font-bold text-[#102C22] dark:text-[#F7F5EE]">
                 Divisão flexível de tempo (alvo total: 05:00 a 06:00)
               </span>
               <span
                 className={`text-xs font-semibold tabular-nums ${
-                  totalTarget >= 300 && totalTarget <= 360 ? 'text-[#0D6B3A]' : 'text-[#B45309]'
+                  totalTarget >= 300 && totalTarget <= 360
+                    ? 'text-[#174C36] dark:text-[#8BCF36]'
+                    : 'text-[#B54E00] dark:text-[#FFC629]'
                 }`}
               >
                 Soma alvo: {formatDuration(totalTarget)}
               </span>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="text-xs text-[#3C443F] space-y-1">
+              <label className="text-xs text-[#374E44] dark:text-[#D4DFD8] space-y-1">
                 <span className="flex justify-between tabular-nums">
                   <span>Parte 1 (conteúdo principal)</span>
                   <strong>{formatDuration(form.tempoParte1Segundos)}</strong>
@@ -694,10 +703,10 @@ export function PlanoSequenciaPanel({
                   step={10}
                   value={form.tempoParte1Segundos}
                   onChange={(e) => onChange({ ...form, tempoParte1Segundos: Number(e.target.value) })}
-                  className="w-full accent-[#0D6B3A]"
+                  className="w-full accent-[#E53935] dark:accent-[#FFC629]"
                 />
               </label>
-              <label className="text-xs text-[#3C443F] space-y-1">
+              <label className="text-xs text-[#374E44] dark:text-[#D4DFD8] space-y-1">
                 <span className="flex justify-between tabular-nums">
                   <span>Parte 2 (giro semanal)</span>
                   <strong>{formatDuration(form.tempoParte2Segundos)}</strong>
@@ -709,7 +718,7 @@ export function PlanoSequenciaPanel({
                   step={10}
                   value={form.tempoParte2Segundos}
                   onChange={(e) => onChange({ ...form, tempoParte2Segundos: Number(e.target.value) })}
-                  className="w-full accent-[#0D6B3A]"
+                  className="w-full accent-[#E53935] dark:accent-[#FFC629]"
                 />
               </label>
             </div>

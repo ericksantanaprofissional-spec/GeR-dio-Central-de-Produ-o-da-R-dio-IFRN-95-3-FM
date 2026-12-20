@@ -3,22 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gerador de Roteiros — Rádio IFRN 95,3 FM</title>
-    <meta name="description" content="Central de produção radiofônica da Rádio IFRN 95,3 FM com quatro módulos editoriais, gestão e rastreabilidade de fontes e validação automática de roteiros." />
-    <meta property="og:title" content="Gerador de Roteiros — Rádio IFRN 95,3 FM" />
-    <meta property="og:description" content="Central de produção radiofônica da Rádio IFRN 95,3 FM com quatro módulos editoriais, gestão e rastreabilidade de fontes e validação automática de roteiros." />
+    <title>GeRádio — Rádio IFRN 95,3 FM</title>
+    <meta name="description" content="GeRádio — Plataforma inteligente de produção radiofônica da Rádio IFRN 95,3 FM. Sua ideia. Seu roteiro. No ar." />
+    <meta property="og:title" content="GeRádio — Rádio IFRN 95,3 FM" />
+    <meta property="og:description" content="Plataforma inteligente de produção radiofônica da Rádio IFRN 95,3 FM com quatro módulos editoriais, gestão de fontes e validação automática de roteiros." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23102C22'/%3E%3Cpath d='M0 0h32v32L0 64z' fill='%23174C36'/%3E%3Cpath d='M32 32a18 18 0 0 1 18-18h14v10H50a8 8 0 0 0-8 8z' fill='%2316C6B2'/%3E%3Crect x='22' y='16' width='16' height='24' rx='8' fill='%23FFC629'/%3E%3Cpath d='M16 32a12 12 0 0 0 24 0h6a18 18 0 0 1-15 17.7V56h-6v-6.3A18 18 0 0 1 10 32z' fill='%238BCF36'/%3E%3Ccircle cx='50' cy='48' r='6' fill='%23E53935'/%3E%3C/svg%3E"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('geradio_theme_v1');
+          var theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          if (theme === 'dark') document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#F6F7F5] text-[#141816] antialiased selection:bg-[#0D6B3A]/15 selection:text-[#09522C]">
+  <body class="bg-[#F7F5EE] text-[#102C22] dark:bg-[#102C22] dark:text-[#F7F5EE] antialiased selection:bg-[#8BCF36]/30 selection:text-[#102C22] dark:selection:bg-[#FFC629]/30 dark:selection:text-[#FFFFFF]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

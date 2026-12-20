@@ -1,15 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  Calendar,
-  Film,
-  HelpCircle,
   History,
   LayoutDashboard,
   Menu,
-  Newspaper,
-  Radio,
+  Moon,
   Settings,
+  Sun,
   X,
 } from 'lucide-react';
 import type {
@@ -24,6 +21,7 @@ import type {
   RespondeRepassaForm,
 } from './types';
 import { PROGRAM_META } from './lib/editorialRules';
+import { BRAND_COPY, PROGRAM_BRAND } from './lib/brandTokens';
 import {
   createEmptyEpisode,
   deleteEpisode,
@@ -46,11 +44,19 @@ import {
 } from './components/ProgramForms';
 import { PlanoSequenciaPanel } from './components/PlanoSequenciaPanel';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { GeRadioLogo } from './components/brand/GeRadioLogo';
+import { GeRadioPictogram } from './components/brand/GeRadioPictograms';
+import {
+  GeRadioCornerMotif,
+  GeRadioProgramAccentBand,
+} from './components/brand/GeRadioMosaic';
 
 interface ToastState {
   message: string;
   tone: 'info' | 'error' | 'success';
 }
+
+const THEME_STORAGE_KEY = 'geradio_theme_v1';
 
 const PROGRAM_IDS: ProgramId[] = [
   'ifrn_assunto',
@@ -58,13 +64,6 @@ const PROGRAM_IDS: ProgramId[] = [
   'responde_repassa',
   'plano_sequencia',
 ];
-
-const NAV_ICONS: Record<ProgramId, typeof Newspaper> = {
-  ifrn_assunto: Newspaper,
-  agende_se: Calendar,
-  responde_repassa: HelpCircle,
-  plano_sequencia: Film,
-};
 
 const STATUS_LABELS: Record<EpisodeStatus, string> = {
   rascunho: 'Rascunho',
@@ -81,7 +80,20 @@ function isProgramView(view: AppView): view is ProgramId {
   );
 }
 
+function getInitialTheme(): 'light' | 'dark' {
+  if (typeof window === 'undefined') return 'light';
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+    if (document.documentElement.classList.contains('dark')) return 'dark';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 export default function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => getInitialTheme());
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [episodes, setEpisodes] = useState<EpisodeRecord[]>(() => loadEpisodes());
   const [activeView, setActiveView] = useState<AppView>('dashboard');
@@ -91,6 +103,24 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [pendingNav, setPendingNav] = useState<(() => void) | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const notify = useCallback(
     (message: string, tone: 'info' | 'error' | 'success' = 'info') => {
@@ -144,7 +174,6 @@ export default function App() {
       return;
     }
     if (isProgramView(view)) {
-      // If switching to another program, start fresh or confirm unsaved
       startNewEpisode(view);
       return;
     }
@@ -156,7 +185,6 @@ export default function App() {
   }
 
   function handleEpisodeChange(next: EpisodeRecord) {
-    // Sync title / themeOrSubject / validityDate helpers from module forms
     let title = next.title;
     let themeOrSubject = next.themeOrSubject;
     let validityDate = next.validityDate;
@@ -215,7 +243,7 @@ export default function App() {
     setIsDirty(false);
     notify(
       nextStatus === 'finalizado'
-        ? 'Roteiro validado e salvo como FINALIZADO.'
+        ? 'Roteiro validado e salvo como finalizado.'
         : 'Roteiro salvo localmente neste navegador.',
       'success'
     );
@@ -321,43 +349,43 @@ export default function App() {
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-[#E5E8E4] px-5 py-4">
+      {/* Brand Header */}
+      <div className="border-b border-[#DCD8CB] dark:border-[#255240] px-4 py-4 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => navigateTo('dashboard')}
-          className="flex items-center gap-2.5 text-left"
+          className="text-left focus-visible:rounded"
+          aria-label="Ir para o painel inicial do GeRádio"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#0D6B3A] text-white shrink-0">
-            <Radio className="h-4 w-4" />
-          </span>
-          <span className="leading-tight">
-            <span className="block font-display text-sm font-extrabold tracking-tight text-[#141816] whitespace-nowrap">
-              Rádio IFRN
-            </span>
-            <span className="block text-[11px] font-medium text-[#5E6760] whitespace-nowrap tabular-nums">
-              95,3 FM · Roteiros
-            </span>
-          </span>
+          <GeRadioLogo variant="compact" showSubtitle iconSize={38} />
         </button>
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Fechar menu"
-          className="rounded p-1 text-[#525B55] hover:bg-[#ECEFED] lg:hidden"
+          className="rounded-md p-1.5 text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234] lg:hidden"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
+      {/* Modular 4-color accent bar */}
+      <div aria-hidden="true" className="grid grid-cols-4 h-1 w-full shrink-0">
+        <span className="bg-[#2E8B3C]" />
+        <span className="bg-[#147CC1]" />
+        <span className="bg-[#FFC629]" />
+        <span className="bg-[#E53935]" />
+      </div>
+
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="Menu principal">
-        <div className="space-y-0.5">
+        <div className="space-y-1">
           <button
             type="button"
             onClick={() => navigateTo('dashboard')}
-            className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+            className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors whitespace-nowrap ${
               activeView === 'dashboard'
-                ? 'bg-[#0D6B3A]/10 text-[#09522C] font-semibold'
-                : 'text-[#3C443F] hover:bg-[#EEF1ED]'
+                ? 'bg-[#174C36] text-white dark:bg-[#8BCF36] dark:text-[#102C22] font-semibold'
+                : 'text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234] font-medium'
             }`}
           >
             <LayoutDashboard className="h-4 w-4 shrink-0" />
@@ -366,30 +394,34 @@ export default function App() {
         </div>
 
         <div className="space-y-1">
-          <div className="px-3 text-xs font-semibold text-[#68726B] pb-1">
+          <div className="px-3 text-[11px] font-semibold tracking-wide text-[#586F64] dark:text-[#9CB4A8] pb-1">
             Programas
           </div>
           {PROGRAM_IDS.map((pid) => {
-            const Icon = NAV_ICONS[pid];
             const meta = PROGRAM_META[pid];
+            const brand = PROGRAM_BRAND[pid];
             const isActive = activeView === pid;
             return (
               <button
                 key={pid}
                 type="button"
                 onClick={() => navigateTo(pid)}
-                className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors ${
+                className={`flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-2 text-sm transition-colors ${
                   isActive
-                    ? 'bg-[#0D6B3A]/10 text-[#09522C] font-semibold'
-                    : 'text-[#3C443F] hover:bg-[#EEF1ED] font-medium'
+                    ? 'bg-[#EFECE3] dark:bg-[#1B4234] text-[#102C22] dark:text-[#FFFFFF] font-semibold'
+                    : 'text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3]/70 dark:hover:bg-[#1B4234]/70 font-medium'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <GeRadioPictogram
+                    name={brand.pictogram}
+                    size={26}
+                    className="rounded-[4px]"
+                  />
                   <span className="truncate">{meta.name}</span>
                 </span>
                 {meta.isNew && (
-                  <span className="text-[11px] font-semibold text-[#0D6B3A] shrink-0">
+                  <span className="text-[10px] font-bold text-[#C12724] dark:text-[#FFC629] shrink-0">
                     Novo
                   </span>
                 )}
@@ -398,29 +430,37 @@ export default function App() {
           })}
         </div>
 
-        <div className="space-y-0.5 border-t border-[#E7EAE6] pt-4">
+        <div className="space-y-1 border-t border-[#E8E4D8] dark:border-[#255240] pt-4">
           <button
             type="button"
             onClick={() => navigateTo('history')}
-            className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+            className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-sm transition-colors whitespace-nowrap ${
               activeView === 'history'
-                ? 'bg-[#0D6B3A]/10 text-[#09522C] font-semibold'
-                : 'text-[#3C443F] hover:bg-[#EEF1ED]'
+                ? 'bg-[#174C36] text-white dark:bg-[#8BCF36] dark:text-[#102C22] font-semibold'
+                : 'text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234] font-medium'
             }`}
           >
             <span className="flex items-center gap-2.5">
               <History className="h-4 w-4 shrink-0" />
               Histórico
             </span>
-            <span className="text-xs text-[#68726B] tabular-nums">{episodes.length}</span>
+            <span
+              className={`text-xs tabular-nums ${
+                activeView === 'history'
+                  ? 'text-white/85 dark:text-[#102C22]/80'
+                  : 'text-[#586F64] dark:text-[#9CB4A8]'
+              }`}
+            >
+              {episodes.length}
+            </span>
           </button>
           <button
             type="button"
             onClick={() => navigateTo('settings')}
-            className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+            className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors whitespace-nowrap ${
               activeView === 'settings'
-                ? 'bg-[#0D6B3A]/10 text-[#09522C] font-semibold'
-                : 'text-[#3C443F] hover:bg-[#EEF1ED]'
+                ? 'bg-[#174C36] text-white dark:bg-[#8BCF36] dark:text-[#102C22] font-semibold'
+                : 'text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234] font-medium'
             }`}
           >
             <Settings className="h-4 w-4 shrink-0" />
@@ -429,8 +469,33 @@ export default function App() {
         </div>
       </nav>
 
-      <div className="border-t border-[#E5E8E4] px-5 py-3 text-[11px] text-[#68726B]">
-        Diretrizes editoriais v1.2 · Local
+      {/* Theme Toggle & Institutional Footer */}
+      <div className="border-t border-[#DCD8CB] dark:border-[#255240] px-4 py-3.5 space-y-3">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
+          className="flex w-full items-center justify-between gap-2 rounded-md border border-[#DCD8CB] dark:border-[#255240] bg-[#FBF9F4] dark:bg-[#102C22] px-3 py-2 text-xs font-semibold text-[#102C22] dark:text-[#F7F5EE] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234] transition-colors"
+        >
+          <span className="inline-flex items-center gap-2 whitespace-nowrap">
+            {theme === 'dark' ? (
+              <Sun className="h-3.5 w-3.5 text-[#FFC629]" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-[#174C36]" />
+            )}
+            {theme === 'dark' ? 'Modo escuro' : 'Modo claro'}
+          </span>
+          <span className="text-[11px] font-medium text-[#586F64] dark:text-[#9CB4A8]">
+            Alternar
+          </span>
+        </button>
+
+        <div className="text-[10px] font-medium tracking-[0.06em] text-[#586F64] dark:text-[#9CB4A8] leading-snug">
+          <div className="font-display font-bold text-[#174C36] dark:text-[#8BCF36]">
+            {BRAND_COPY.slogan}
+          </div>
+          <div className="mt-0.5">Diretrizes editoriais v1.2 · Local</div>
+        </div>
       </div>
     </div>
   );
@@ -441,12 +506,14 @@ export default function App() {
       ? 'Biblioteca e Histórico'
       : activeView === 'settings'
         ? 'Configurações'
-        : 'Central de Produção';
+        : 'Painel de Produção';
+
+  const activeProgramBrand = isProgramView(activeView) ? PROGRAM_BRAND[activeView] : null;
 
   return (
-    <div className="min-h-screen flex bg-[#F6F7F5] text-[#141816]">
+    <div className="min-h-screen flex bg-[#F7F5EE] dark:bg-[#102C22] text-[#102C22] dark:text-[#F7F5EE] transition-colors duration-200">
       {/* Desktop Sidebar */}
-      <aside className="no-print hidden lg:flex lg:w-[248px] lg:flex-col lg:fixed lg:inset-y-0 border-r border-[#DDE1DC] bg-white z-20">
+      <aside className="no-print hidden lg:flex lg:w-[258px] lg:flex-col lg:fixed lg:inset-y-0 border-r border-[#DCD8CB] dark:border-[#255240] bg-[#FFFFFF] dark:bg-[#122F24] z-20">
         {sidebarContent}
       </aside>
 
@@ -454,25 +521,25 @@ export default function App() {
       {mobileMenuOpen && (
         <div className="no-print fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/40"
+            className="fixed inset-0 bg-[#102C22]/55 backdrop-blur-[1px]"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-64 max-w-[82vw] bg-white h-full border-r border-[#DDE1DC] shadow-xl">
+          <aside className="relative w-72 max-w-[84vw] bg-[#FFFFFF] dark:bg-[#122F24] h-full border-r border-[#DCD8CB] dark:border-[#255240] shadow-xl">
             {sidebarContent}
           </aside>
         </div>
       )}
 
       {/* Main Content Shell */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-[248px]">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-[258px]">
         {/* Top Bar — 56px sticky (under 15% mobile viewport cap) */}
-        <header className="no-print sticky top-0 z-10 h-14 flex items-center justify-between gap-4 border-b border-[#DDE1DC] bg-white/95 backdrop-blur px-4 sm:px-6">
+        <header className="no-print sticky top-0 z-10 h-14 flex items-center justify-between gap-4 border-b border-[#DCD8CB] dark:border-[#255240] bg-[#F7F5EE]/95 dark:bg-[#102C22]/95 backdrop-blur px-4 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Abrir menu de navegação"
-              className="rounded-md p-1.5 text-[#3C443F] hover:bg-[#EEF1ED] lg:hidden shrink-0"
+              className="rounded-md p-1.5 text-[#102C22] dark:text-[#F7F5EE] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234] lg:hidden shrink-0"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -482,33 +549,42 @@ export default function App() {
                   type="button"
                   onClick={() => navigateTo('dashboard')}
                   aria-label="Voltar ao painel inicial"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#525B55] hover:text-[#141816] whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#586F64] dark:text-[#9CB4A8] hover:text-[#102C22] dark:hover:text-white whitespace-nowrap shrink-0"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Painel</span>
                 </button>
               )}
               {isProgramView(activeView) && (
-                <span className="text-[#C1C8C0]" aria-hidden="true">/</span>
+                <span className="text-[#C5C0B0] dark:text-[#2D624D]" aria-hidden="true">/</span>
               )}
-              <span className="font-semibold text-[#141816] truncate whitespace-nowrap">
+              <span className="font-display font-bold text-[#102C22] dark:text-[#F7F5EE] truncate whitespace-nowrap">
                 {currentBreadcrumb}
               </span>
               {activeEpisode && isProgramView(activeView) && (
-                <span className="hidden sm:inline text-xs text-[#68726B] whitespace-nowrap shrink-0">
+                <span className="hidden sm:inline text-xs text-[#586F64] dark:text-[#9CB4A8] whitespace-nowrap shrink-0">
                   · {STATUS_LABELS[activeEpisode.status]}
-                  {isDirty ? ' (alterações não salvas)' : ''}
+                  {isDirty ? ' (não salvo)' : ''}
                 </span>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
+              className="rounded-md border border-[#DCD8CB] dark:border-[#255240] bg-white dark:bg-[#15362A] p-2 text-[#102C22] dark:text-[#FFC629] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234] transition-colors lg:hidden shrink-0"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
             {isProgramView(activeView) && activeEpisode ? (
               <button
                 type="button"
                 onClick={() => handleSaveEpisode('rascunho')}
-                className="rounded-md bg-[#0D6B3A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#09522C] transition-colors whitespace-nowrap shrink-0"
+                className="gr-btn-primary px-3.5 py-2 text-xs whitespace-nowrap shrink-0"
               >
                 Salvar
               </button>
@@ -516,9 +592,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => startNewEpisode('plano_sequencia')}
-                className="rounded-md bg-[#0D6B3A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#09522C] transition-colors whitespace-nowrap shrink-0"
+                className="gr-btn-primary px-3.5 py-2 text-xs whitespace-nowrap shrink-0"
               >
-                Novo Plano Sequência
+                Novo roteiro
               </button>
             )}
           </div>
@@ -563,6 +639,8 @@ export default function App() {
           {activeView === 'settings' && (
             <SettingsView
               settings={settings}
+              theme={theme}
+              onToggleTheme={toggleTheme}
               onSaveSettings={handleSaveSettings}
               onWorkspaceImported={() => {
                 setEpisodes(loadEpisodes());
@@ -572,23 +650,42 @@ export default function App() {
             />
           )}
 
-          {isProgramView(activeView) && activeEpisode && (
+          {isProgramView(activeView) && activeEpisode && activeProgramBrand && (
             <div className="space-y-6">
-              {/* Program Header */}
-              <div className="no-print border-b border-[#E2E6E1] pb-4 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold text-[#0D6B3A]">
-                    {PROGRAM_META[activeView].tagline}
-                  </p>
-                  <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold text-[#141816]">
-                    {PROGRAM_META[activeView].name}
-                  </h1>
-                  <p className="mt-1 text-sm text-[#525B55] max-w-2xl">
-                    {PROGRAM_META[activeView].shortDesc}
-                  </p>
-                </div>
-                <div className="text-xs text-[#5E6760] tabular-nums">
-                  Status: <strong className="text-[#141816]">{STATUS_LABELS[activeEpisode.status]}</strong> · {PROGRAM_META[activeView].durationNote}
+              {/* Program Header — expressive identity strip, calm writing area below */}
+              <div className="no-print gr-card overflow-hidden">
+                <GeRadioProgramAccentBand programId={activeView} height={6} />
+                <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-start sm:items-center gap-4 min-w-0">
+                    <GeRadioPictogram
+                      name={activeProgramBrand.pictogram}
+                      size={52}
+                      className="rounded-[4px] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className={`text-xs font-bold tracking-wide ${activeProgramBrand.textClass}`}>
+                        {activeProgramBrand.editorialLabel}
+                      </p>
+                      <h1 className="mt-0.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#102C22] dark:text-[#F7F5EE]">
+                        {PROGRAM_META[activeView].name}
+                      </h1>
+                      <p className="mt-0.5 text-xs sm:text-sm text-[#586F64] dark:text-[#9CB4A8] max-w-2xl">
+                        {PROGRAM_META[activeView].shortDesc}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className="text-right text-xs text-[#586F64] dark:text-[#9CB4A8] tabular-nums">
+                      <div>
+                        Status:{' '}
+                        <strong className="text-[#102C22] dark:text-[#F7F5EE]">
+                          {STATUS_LABELS[activeEpisode.status]}
+                        </strong>
+                      </div>
+                      <div className="mt-0.5">{PROGRAM_META[activeView].durationNote}</div>
+                    </div>
+                    <GeRadioCornerMotif programId={activeView} className="hidden md:block h-10 w-[120px] rounded-[3px] overflow-hidden" />
+                  </div>
                 </div>
               </div>
 
@@ -679,7 +776,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setPendingNav(null)}
-              className="rounded-md px-3 py-2 text-xs font-medium text-[#525B55] hover:bg-[#ECEFED]"
+              className="rounded-md px-3 py-2 text-xs font-medium text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234]"
             >
               Continuar editando
             </button>
@@ -691,7 +788,7 @@ export default function App() {
                 setIsDirty(false);
                 if (fn) fn();
               }}
-              className="rounded-md border border-[#CFD5CE] bg-white px-3 py-2 text-xs font-semibold text-[#B91C1C] hover:bg-[#FEF2F2]"
+              className="rounded-md border border-[#E53935]/40 bg-white dark:bg-[#15362A] px-3 py-2 text-xs font-semibold text-[#C12724] dark:text-[#FF7875] hover:bg-[#E53935]/10"
             >
               Sair sem salvar
             </button>
@@ -703,7 +800,7 @@ export default function App() {
                 setPendingNav(null);
                 if (fn) fn();
               }}
-              className="rounded-md bg-[#0D6B3A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#09522C]"
+              className="gr-btn-primary px-3.5 py-2 text-xs"
             >
               Salvar e sair
             </button>
@@ -716,12 +813,12 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`no-print fixed bottom-4 right-4 z-50 max-w-sm rounded-md border px-4 py-3 text-xs font-medium shadow-lg ${
+          className={`no-print fixed bottom-4 right-4 z-50 max-w-sm rounded-md border px-4 py-3 text-xs font-semibold shadow-lg ${
             toast.tone === 'error'
-              ? 'border-[#EBC8C8] bg-[#FEF2F2] text-[#991B1B]'
+              ? 'border-[#E53935]/50 bg-[#FEF2F2] text-[#991B1B] dark:bg-[#3B1717] dark:text-[#FCA5A5] dark:border-[#E53935]/60'
               : toast.tone === 'success'
-                ? 'border-[#B6DCC3] bg-[#F0F9F3] text-[#09522C]'
-                : 'border-[#CFD5CE] bg-white text-[#141816]'
+                ? 'border-[#2E8B3C]/40 bg-[#EDF7F0] text-[#102C22] dark:bg-[#174C36] dark:text-[#F7F5EE] dark:border-[#8BCF36]/50'
+                : 'border-[#DCD8CB] bg-white text-[#102C22] dark:bg-[#15362A] dark:text-[#F7F5EE] dark:border-[#255240]'
           }`}
         >
           {toast.message}

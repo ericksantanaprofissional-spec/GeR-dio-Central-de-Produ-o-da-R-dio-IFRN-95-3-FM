@@ -10,7 +10,6 @@ import {
   Printer,
   RefreshCw,
   Save,
-  Sparkles,
   XCircle,
 } from 'lucide-react';
 import type {
@@ -30,6 +29,7 @@ import {
 } from '../lib/validators';
 import { safeHref } from '../lib/urlSafety';
 import { PROGRAM_META } from '../lib/editorialRules';
+import { GeRadioPictogram } from './brand/GeRadioPictograms';
 
 interface ScriptWorkspaceProps {
   episode: EpisodeRecord;
@@ -145,7 +145,6 @@ export function ScriptWorkspace({
     const sec = availableSections.find((s) => s.key === sectionKey);
     if (!sec) return;
     if (!episode.scriptText.includes(sec.text.trim())) {
-      // Fall back to sending full script context so we don't clobber manual edits
       await handleRevise(
         `Refaça apenas a parte referente a "${sec.label}"${
           sectionInstruction ? `: ${sectionInstruction}` : ', mantendo o restante idêntico.'
@@ -247,7 +246,7 @@ export function ScriptWorkspace({
       content = blocks.join('\n');
     } else {
       const lines = [
-        `RÁDIO IFRN 95,3 FM — ${progName.toUpperCase()}`,
+        `GeRádio — RÁDIO IFRN 95,3 FM — ${progName.toUpperCase()}`,
         `TÍTULO: ${episode.title || episode.themeOrSubject || 'SEM TÍTULO'}`,
         `STATUS: ${episode.status.toUpperCase().replace('_', ' ')}`,
         `DURAÇÃO ESTIMADA (${wordsPerMinute} ppm): ${formatDuration(estimatedSecs)}`,
@@ -291,14 +290,19 @@ export function ScriptWorkspace({
   const prog = PROGRAM_META[episode.programId];
 
   return (
-    <section className="rounded-lg border border-[#DDE1DC] bg-white">
+    <section className="gr-card overflow-hidden">
       {/* Toolbar */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[#E7EAE6] px-5 py-4">
-        <div>
-          <h2 className="text-base font-bold text-[#141816]">Roteiro de Locução e Revisão</h2>
-          <p className="mt-0.5 text-xs text-[#5E6760] tabular-nums">
-            {spokenWords} palavras faladas · Tempo estimado {formatDuration(estimatedSecs)} ({wordsPerMinute} ppm) · Meta: {prog.durationNote}
-          </p>
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E4D8] dark:border-[#255240] px-5 py-4">
+        <div className="flex items-center gap-3">
+          <GeRadioPictogram name="script" size={34} className="rounded-[4px]" />
+          <div>
+            <h2 className="text-base font-bold text-[#102C22] dark:text-[#F7F5EE]">
+              Roteiro de Locução e Revisão
+            </h2>
+            <p className="mt-0.5 text-xs text-[#586F64] dark:text-[#9CB4A8] tabular-nums">
+              {spokenWords} palavras faladas · Tempo estimado {formatDuration(estimatedSecs)} ({wordsPerMinute} ppm) · Meta: {prog.durationNote}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -306,12 +310,12 @@ export function ScriptWorkspace({
             type="button"
             onClick={onGenerate}
             disabled={isGenerating}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#0D6B3A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#09522C] disabled:opacity-50 transition-colors whitespace-nowrap shrink-0"
+            className="gr-btn-primary px-3.5 py-2 text-xs disabled:opacity-50 whitespace-nowrap shrink-0"
           >
             {isGenerating ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Sparkles className="h-3.5 w-3.5" />
+              <GeRadioPictogram name="ai_assist" size={16} className="rounded-[2px]" />
             )}
             {isGenerating ? 'Gerando...' : episode.scriptText ? 'Gerar novamente' : 'Gerar roteiro'}
           </button>
@@ -319,7 +323,7 @@ export function ScriptWorkspace({
           <button
             type="button"
             onClick={() => onSave('rascunho')}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#CFD5CE] bg-white px-3 py-2 text-xs font-semibold text-[#141816] hover:bg-[#F5F7F4] transition-colors whitespace-nowrap shrink-0"
+            className="gr-btn-secondary px-3 py-2 text-xs whitespace-nowrap shrink-0"
           >
             <Save className="h-3.5 w-3.5" />
             Salvar rascunho
@@ -330,8 +334,8 @@ export function ScriptWorkspace({
             onClick={handleFinalizeClick}
             className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               canFinalize
-                ? 'border border-[#0D6B3A] bg-[#0D6B3A]/10 text-[#09522C] hover:bg-[#0D6B3A]/20'
-                : 'border border-[#E5C9C9] bg-[#FEF2F2] text-[#991B1B] hover:bg-[#FEE2E2]'
+                ? 'border border-[#2E8B3C] bg-[#2E8B3C]/12 text-[#174C36] dark:border-[#8BCF36] dark:bg-[#8BCF36]/15 dark:text-[#8BCF36] hover:bg-[#2E8B3C]/20'
+                : 'border border-[#E53935]/40 bg-[#E53935]/10 text-[#991B1B] dark:text-[#FCA5A5] hover:bg-[#E53935]/20'
             }`}
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
@@ -344,8 +348,8 @@ export function ScriptWorkspace({
       <div className="hidden print-only mb-4 border-b border-black pb-2">
         <div className="text-xs font-bold tracking-wide">
           {episode.programId === 'ifrn_assunto'
-            ? 'IFRN É O ASSUNTO — RÁDIO IFRN 95,3 FM'
-            : `RÁDIO IFRN 95,3 FM — ${prog.name.toUpperCase()}`}
+            ? 'GeRádio · IFRN É O ASSUNTO — RÁDIO IFRN 95,3 FM'
+            : `GeRádio · RÁDIO IFRN 95,3 FM — ${prog.name.toUpperCase()}`}
         </div>
         <div className="text-lg font-bold mt-1">
           TÍTULO: {(episode.title || episode.themeOrSubject || 'SEM TÍTULO').toUpperCase()}
@@ -360,13 +364,13 @@ export function ScriptWorkspace({
         </div>
       </div>
 
-      {/* Split Workspace: Editor (Left) + Inspector (Right) */}
+      {/* Split Workspace: Focused Editor (Left) + Inspector (Right) */}
       <div className="grid lg:grid-cols-[1.45fr_1fr]">
-        {/* Editor Column */}
-        <div className="p-5 lg:border-r border-[#E7EAE6] space-y-4">
+        {/* Editor Column — calm, distraction-free */}
+        <div className="p-5 lg:border-r border-[#E8E4D8] dark:border-[#255240] space-y-4">
           {episode.programId === 'ifrn_assunto' && (
             <div className="no-print">
-              <label htmlFor="script-title-input" className="block text-[11px] font-semibold text-[#3C443F] mb-1">
+              <label htmlFor="script-title-input" className="gr-label text-[11px]">
                 TÍTULO (curto, objetivo, em LETRAS MAIÚSCULAS)
               </label>
               <input
@@ -375,45 +379,48 @@ export function ScriptWorkspace({
                 value={episode.title}
                 onChange={(e) => onEpisodeChange({ ...episode, title: e.target.value })}
                 placeholder="Ex.: IFRN ABRE SELEÇÃO PARA MONITORIA DE MATEMÁTICA"
-                className="w-full rounded-md border border-[#CFD5CE] bg-[#FCFDFB] px-3 py-2 font-mono text-xs font-semibold text-[#141816] uppercase focus:border-[#0D6B3A] focus:outline-none"
+                className="gr-input font-mono text-xs font-semibold uppercase bg-[#FBF9F4] dark:bg-[#102C22]"
               />
             </div>
           )}
 
           <div className="no-print flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="script-editor-area" className="text-xs font-semibold text-[#3C443F] whitespace-nowrap">
+            <label
+              htmlFor="script-editor-area"
+              className="text-xs font-semibold text-[#374E44] dark:text-[#D4DFD8] whitespace-nowrap"
+            >
               Locução (MAIÚSCULAS, / pausa, // fim)
             </label>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={convertToUppercase}
-                className="rounded border border-[#D4DAD3] px-2 py-1 text-[11px] font-medium text-[#3C443F] hover:bg-[#F5F7F4]"
+                className="rounded border border-[#DCD8CB] dark:border-[#255240] px-2 py-1 text-[11px] font-medium text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234]"
               >
                 MAIÚSCULAS
               </button>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1 rounded border border-[#D4DAD3] px-2 py-1 text-[11px] font-medium text-[#3C443F] hover:bg-[#F5F7F4]"
+                className="inline-flex items-center gap-1 rounded border border-[#DCD8CB] dark:border-[#255240] px-2 py-1 text-[11px] font-medium text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234]"
               >
-                {copied ? <Check className="h-3 w-3 text-[#0D6B3A]" /> : <Copy className="h-3 w-3" />}
+                {copied ? <Check className="h-3 w-3 text-[#2E8B3C] dark:text-[#8BCF36]" /> : <Copy className="h-3 w-3" />}
                 {copied ? 'Copiado' : 'Copiar'}
               </button>
               {episode.programId === 'ifrn_assunto' && (
                 <button
                   type="button"
                   onClick={() => void handleCopyDelivery()}
-                  className="inline-flex items-center gap-1 rounded border border-[#0D6B3A]/40 bg-[#0D6B3A]/5 px-2 py-1 text-[11px] font-semibold text-[#09522C] hover:bg-[#0D6B3A]/10"
+                  className="inline-flex items-center gap-1 rounded border border-[#174C36]/40 dark:border-[#8BCF36]/50 bg-[#174C36]/6 dark:bg-[#8BCF36]/12 px-2 py-1 text-[11px] font-semibold text-[#174C36] dark:text-[#8BCF36] hover:bg-[#174C36]/12"
                 >
-                  {copiedDelivery ? <Check className="h-3 w-3 text-[#0D6B3A]" /> : <Copy className="h-3 w-3" />}
+                  {copiedDelivery ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                   {copiedDelivery ? 'Copiado!' : 'Copiar entrega'}
                 </button>
               )}
               <button
                 type="button"
                 onClick={handleDownloadTxt}
-                className="inline-flex items-center gap-1 rounded border border-[#D4DAD3] px-2 py-1 text-[11px] font-medium text-[#3C443F] hover:bg-[#F5F7F4]"
+                className="inline-flex items-center gap-1 rounded border border-[#DCD8CB] dark:border-[#255240] px-2 py-1 text-[11px] font-medium text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234]"
               >
                 <Download className="h-3 w-3" />
                 Exportar .txt
@@ -421,7 +428,7 @@ export function ScriptWorkspace({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1 rounded border border-[#D4DAD3] px-2 py-1 text-[11px] font-medium text-[#3C443F] hover:bg-[#F5F7F4]"
+                className="inline-flex items-center gap-1 rounded border border-[#DCD8CB] dark:border-[#255240] px-2 py-1 text-[11px] font-medium text-[#374E44] dark:text-[#D4DFD8] hover:bg-[#EFECE3] dark:hover:bg-[#1B4234]"
               >
                 <Printer className="h-3 w-3" />
                 Imprimir estúdio
@@ -435,7 +442,7 @@ export function ScriptWorkspace({
             onChange={(e) => onEpisodeChange({ ...episode, scriptText: e.target.value })}
             rows={18}
             placeholder="Preencha os dados acima e clique em 'Gerar roteiro' ou escreva diretamente aqui..."
-            className="print-script w-full rounded-md border border-[#CFD5CE] bg-[#FCFDFB] p-4 font-mono text-[13px] leading-[1.75] text-[#141816] focus:border-[#0D6B3A] focus:outline-none"
+            className="print-script w-full rounded-md border border-[#DCD8CB] dark:border-[#255240] bg-[#FBF9F4] dark:bg-[#102C22] p-4 font-mono text-[13px] leading-[1.8] text-[#102C22] dark:text-[#F7F5EE] placeholder:text-[#586F64]/70 dark:placeholder:text-[#9CB4A8]/60 focus:border-[#2E8B3C] dark:focus:border-[#FFC629] focus:outline-none"
           />
 
           {/* Print-only 5W & validity block for IFRN É o Assunto */}
@@ -454,15 +461,17 @@ export function ScriptWorkspace({
           )}
 
           {lastChangeSummary && (
-            <p className="no-print text-xs text-[#0D6B3A] bg-[#0D6B3A]/5 border border-[#0D6B3A]/20 rounded px-3 py-2">
+            <p className="no-print text-xs text-[#174C36] dark:text-[#8BCF36] bg-[#2E8B3C]/10 dark:bg-[#8BCF36]/12 border border-[#2E8B3C]/30 dark:border-[#8BCF36]/40 rounded-md px-3 py-2">
               Alteração aplicada: {lastChangeSummary}
             </p>
           )}
 
           {/* AI Quick Revision Bar */}
-          <div className="no-print rounded-md border border-[#E5E8E4] bg-[#FAFBF9] p-4 space-y-3">
+          <div className="no-print rounded-md border border-[#E8E4D8] dark:border-[#255240] bg-[#FBF9F4] dark:bg-[#122F24] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#141816]">Revisar com IA (sem alterar fatos)</span>
+              <span className="text-xs font-bold text-[#102C22] dark:text-[#F7F5EE]">
+                Revisar com assistência (sem alterar fatos)
+              </span>
               <div className="flex flex-wrap gap-1.5">
                 {[
                   { label: 'Simplificar linguagem', cmd: 'Simplifique as frases longas para ficarem mais fáceis de ler em uma respiração, mantendo todos os fatos.' },
@@ -481,7 +490,7 @@ export function ScriptWorkspace({
                     type="button"
                     disabled={isRevising || !episode.scriptText.trim()}
                     onClick={() => void handleRevise(preset.cmd)}
-                    className="rounded border border-[#D4DAD3] bg-white px-2.5 py-1 text-[11px] font-medium text-[#3C443F] hover:border-[#0D6B3A] hover:text-[#0D6B3A] disabled:opacity-45"
+                    className="rounded border border-[#DCD8CB] dark:border-[#255240] bg-white dark:bg-[#15362A] px-2.5 py-1 text-[11px] font-medium text-[#374E44] dark:text-[#D4DFD8] hover:border-[#2E8B3C] dark:hover:border-[#FFC629] hover:text-[#174C36] dark:hover:text-[#FFC629] disabled:opacity-45 transition-colors"
                   >
                     {preset.label}
                   </button>
@@ -495,7 +504,7 @@ export function ScriptWorkspace({
                 value={reviseInstruction}
                 onChange={(e) => setReviseInstruction(e.target.value)}
                 placeholder="Ex.: Deixe a transição para o giro mais natural..."
-                className="flex-1 rounded-md border border-[#CFD5CE] bg-white px-3 py-2 text-xs text-[#141816] focus:border-[#0D6B3A] focus:outline-none"
+                className="gr-input flex-1 text-xs"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -507,7 +516,7 @@ export function ScriptWorkspace({
                 type="button"
                 disabled={isRevising || !episode.scriptText.trim()}
                 onClick={() => void handleRevise()}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#141816] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#2A312D] disabled:opacity-45 whitespace-nowrap shrink-0"
+                className="gr-btn-ink px-3.5 py-2 text-xs disabled:opacity-45 whitespace-nowrap shrink-0"
               >
                 {isRevising ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
                 Revisar
@@ -516,12 +525,12 @@ export function ScriptWorkspace({
 
             {/* Section-only regeneration */}
             {availableSections.length > 0 && (
-              <div className="border-t border-[#E5E8E4] pt-3 grid gap-2 sm:grid-cols-[180px_1fr_auto]">
+              <div className="border-t border-[#E8E4D8] dark:border-[#255240] pt-3 grid gap-2 sm:grid-cols-[180px_1fr_auto]">
                 <select
                   aria-label="Selecionar seção para regenerar"
                   value={sectionKey}
                   onChange={(e) => setSectionKey(e.target.value)}
-                  className="rounded-md border border-[#CFD5CE] bg-white px-2.5 py-1.5 text-xs text-[#141816]"
+                  className="gr-input text-xs py-1.5"
                 >
                   <option value="">Regenerar seção...</option>
                   {availableSections.map((s) => (
@@ -535,13 +544,13 @@ export function ScriptWorkspace({
                   value={sectionInstruction}
                   onChange={(e) => setSectionInstruction(e.target.value)}
                   placeholder="Instrução para esta seção (opcional)"
-                  className="rounded-md border border-[#CFD5CE] bg-white px-2.5 py-1.5 text-xs text-[#141816]"
+                  className="gr-input text-xs py-1.5"
                 />
                 <button
                   type="button"
                   disabled={isRevising || !sectionKey}
                   onClick={() => void handleRegenerateSection()}
-                  className="rounded-md border border-[#0D6B3A] bg-white px-3 py-1.5 text-xs font-semibold text-[#0D6B3A] hover:bg-[#0D6B3A]/5 disabled:opacity-45 whitespace-nowrap"
+                  className="gr-btn-accent-outline px-3 py-1.5 text-xs disabled:opacity-45 whitespace-nowrap"
                 >
                   Refazer seção
                 </button>
@@ -552,7 +561,10 @@ export function ScriptWorkspace({
 
         {/* Inspector Column */}
         <div className="no-print flex flex-col">
-          <div className="flex border-b border-[#E7EAE6] bg-[#FAFBF9] px-3 pt-2 gap-1 overflow-x-auto" role="tablist">
+          <div
+            className="flex border-b border-[#E8E4D8] dark:border-[#255240] bg-[#FBF9F4] dark:bg-[#122F24] px-3 pt-2 gap-1 overflow-x-auto"
+            role="tablist"
+          >
             {(
               [
                 {
@@ -588,8 +600,8 @@ export function ScriptWorkspace({
                 onClick={() => setInspectorTab(tab.id)}
                 className={`border-b-2 px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   inspectorTab === tab.id
-                    ? 'border-[#0D6B3A] text-[#0D6B3A]'
-                    : 'border-transparent text-[#5E6760] hover:text-[#141816]'
+                    ? 'border-[#174C36] text-[#174C36] dark:border-[#FFC629] dark:text-[#FFC629]'
+                    : 'border-transparent text-[#586F64] dark:text-[#9CB4A8] hover:text-[#102C22] dark:hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -605,25 +617,25 @@ export function ScriptWorkspace({
                     key={v.id}
                     className={`rounded-md border p-3 text-xs ${
                       v.passed
-                        ? 'border-[#DCE6DF] bg-[#F5FAF6]'
+                        ? 'border-[#2E8B3C]/30 bg-[#2E8B3C]/8 dark:border-[#8BCF36]/35 dark:bg-[#8BCF36]/10'
                         : v.severity === 'error'
-                          ? 'border-[#EBC8C8] bg-[#FEF3F3]'
-                          : 'border-[#F2DFB4] bg-[#FFFBEB]'
+                          ? 'border-[#E53935]/40 bg-[#E53935]/8 dark:bg-[#E53935]/15'
+                          : 'border-[#FFC629]/60 bg-[#FFC629]/15 dark:bg-[#FFC629]/12'
                     }`}
                   >
                     <div className="flex items-start gap-2">
                       {v.passed ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0D6B3A] mt-0.5" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#174C36] dark:text-[#8BCF36] mt-0.5" />
                       ) : v.severity === 'error' ? (
-                        <XCircle className="h-4 w-4 shrink-0 text-[#B91C1C] mt-0.5" />
+                        <XCircle className="h-4 w-4 shrink-0 text-[#C12724] dark:text-[#FF7875] mt-0.5" />
                       ) : (
-                        <AlertTriangle className="h-4 w-4 shrink-0 text-[#B45309] mt-0.5" />
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-[#B54E00] dark:text-[#FFC629] mt-0.5" />
                       )}
                       <div>
-                        <p className="font-semibold text-[#141816]">{v.label}</p>
-                        <p className="mt-0.5 text-[#3C443F]">{v.message}</p>
+                        <p className="font-semibold text-[#102C22] dark:text-[#F7F5EE]">{v.label}</p>
+                        <p className="mt-0.5 text-[#374E44] dark:text-[#D4DFD8]">{v.message}</p>
                         {!v.passed && v.suggestion && (
-                          <p className="mt-1 text-[11px] text-[#5E6760]">Sugestão: {v.suggestion}</p>
+                          <p className="mt-1 text-[11px] text-[#586F64] dark:text-[#9CB4A8]">Sugestão: {v.suggestion}</p>
                         )}
                       </div>
                     </div>
@@ -634,7 +646,7 @@ export function ScriptWorkspace({
 
             {inspectorTab === 'apoio' && episode.programId === 'ifrn_assunto' && (
               <div className="space-y-3">
-                <p className="text-xs text-[#5E6760]">
+                <p className="text-xs text-[#586F64] dark:text-[#9CB4A8]">
                   Bloco 5W apresentado após o texto de locução. Quando não constar nas fontes, registre <strong>NÃO INFORMADO</strong>.
                 </p>
                 {(
@@ -647,9 +659,7 @@ export function ScriptWorkspace({
                   ] as const
                 ).map(({ k, label }) => (
                   <div key={k}>
-                    <label className="block text-[11px] font-semibold text-[#3C443F] mb-1">
-                      {label}
-                    </label>
+                    <label className="gr-label text-[11px]">{label}</label>
                     <textarea
                       rows={2}
                       value={episode.fiveW?.[k] || ''}
@@ -667,13 +677,15 @@ export function ScriptWorkspace({
                         })
                       }
                       placeholder="NÃO INFORMADO"
-                      className="w-full rounded border border-[#CFD5CE] px-2.5 py-1.5 text-xs text-[#141816]"
+                      className="gr-input text-xs py-1.5"
                     />
                   </div>
                 ))}
-                <div className="rounded-md border border-[#E2E6E1] bg-[#FAFBF9] p-3 text-xs">
-                  <div className="text-[11px] font-semibold text-[#5E6760]">DATA DE VALIDADE (POR EXTENSO)</div>
-                  <div className="mt-1 font-mono text-[11px] font-semibold text-[#141816]">
+                <div className="rounded-md border border-[#E8E4D8] dark:border-[#255240] bg-[#FBF9F4] dark:bg-[#122F24] p-3 text-xs">
+                  <div className="text-[11px] font-semibold text-[#586F64] dark:text-[#9CB4A8]">
+                    DATA DE VALIDADE (POR EXTENSO)
+                  </div>
+                  <div className="mt-1 font-mono text-[11px] font-semibold text-[#102C22] dark:text-[#F7F5EE]">
                     {formatDatePtBrExtenso(episode.validityDate)}
                   </div>
                 </div>
@@ -682,41 +694,44 @@ export function ScriptWorkspace({
 
             {inspectorTab === 'apoio' && episode.programId === 'agende_se' && (
               <div className="space-y-2">
-                <p className="text-xs text-[#5E6760]">Quadro de serviço para conferência da produção:</p>
+                <p className="text-xs text-[#586F64] dark:text-[#9CB4A8]">Quadro de serviço para conferência da produção:</p>
                 {episode.serviceBoard && episode.serviceBoard.length > 0 ? (
-                  <dl className="divide-y divide-[#ECEFED] border border-[#E5E8E4] rounded-md">
+                  <dl className="divide-y divide-[#E8E4D8] dark:divide-[#255240] border border-[#E8E4D8] dark:border-[#255240] rounded-md">
                     {episode.serviceBoard.map((row, idx) => (
                       <div key={idx} className="grid grid-cols-[120px_1fr] gap-2 px-3 py-2 text-xs">
-                        <dt className="font-semibold text-[#3C443F]">{row.label}</dt>
-                        <dd className="text-[#141816]">{row.value}</dd>
+                        <dt className="font-semibold text-[#374E44] dark:text-[#9CB4A8]">{row.label}</dt>
+                        <dd className="text-[#102C22] dark:text-[#F7F5EE]">{row.value}</dd>
                       </div>
                     ))}
                   </dl>
                 ) : (
-                  <p className="text-xs text-[#68726B]">Gere a chamada para preencher o quadro de serviço.</p>
+                  <p className="text-xs text-[#586F64] dark:text-[#9CB4A8]">Gere a chamada para preencher o quadro de serviço.</p>
                 )}
               </div>
             )}
 
             {inspectorTab === 'apoio' && episode.programId === 'responde_repassa' && (
               <div className="space-y-3">
-                <p className="text-xs text-[#5E6760]">
+                <p className="text-xs text-[#586F64] dark:text-[#9CB4A8]">
                   Quadro de conferência separado do roteiro falado (respostas corretas e fontes):
                 </p>
                 {((episode.form as RespondeRepassaForm).perguntas || []).map((q, idx) => (
-                  <div key={idx} className="rounded-md border border-[#E2E6E1] p-3 text-xs space-y-1.5">
-                    <div className="font-bold text-[#141816]">
+                  <div
+                    key={idx}
+                    className="rounded-md border border-[#E8E4D8] dark:border-[#255240] bg-[#FBF9F4] dark:bg-[#122F24] p-3 text-xs space-y-1.5"
+                  >
+                    <div className="font-bold text-[#102C22] dark:text-[#F7F5EE]">
                       Pergunta {idx + 1} ({idx === 0 ? 'Fácil' : 'Mais difícil'})
                     </div>
-                    <p className="text-[#2B332E]">{q.enunciado}</p>
+                    <p className="text-[#374E44] dark:text-[#D4DFD8]">{q.enunciado}</p>
                     <ul className="space-y-0.5 pt-1">
                       {(['A', 'B', 'C', 'D'] as const).map((letter) => (
                         <li
                           key={letter}
                           className={
                             q.correta === letter
-                              ? 'font-bold text-[#0D6B3A]'
-                              : 'text-[#525B55]'
+                              ? 'font-bold text-[#174C36] dark:text-[#8BCF36]'
+                              : 'text-[#586F64] dark:text-[#9CB4A8]'
                           }
                         >
                           LETRA {letter}: {q.alternativas[letter]}
@@ -725,12 +740,12 @@ export function ScriptWorkspace({
                       ))}
                     </ul>
                     {q.justificativa && (
-                      <p className="pt-1 text-[11px] text-[#525B55]">
+                      <p className="pt-1 text-[11px] text-[#374E44] dark:text-[#D4DFD8]">
                         <strong>Justificativa:</strong> {q.justificativa}
                       </p>
                     )}
                     {q.fonte && (
-                      <p className="text-[11px] text-[#68726B]">Fonte: {q.fonte}</p>
+                      <p className="text-[11px] text-[#586F64] dark:text-[#9CB4A8]">Fonte: {q.fonte}</p>
                     )}
                   </div>
                 ))}
@@ -738,14 +753,14 @@ export function ScriptWorkspace({
             )}
 
             {inspectorTab === 'apoio' && episode.programId === 'plano_sequencia' && (
-              <div className="space-y-2 text-xs text-[#3C443F]">
+              <div className="space-y-2 text-xs text-[#374E44] dark:text-[#D4DFD8]">
                 <p>
-                  <strong>Notas editoriais:</strong>{' '}
+                  <strong className="text-[#102C22] dark:text-[#F7F5EE]">Notas editoriais:</strong>{' '}
                   {episode.editorialNotes || 'Abertura e encerramento são editáveis e não representam assinaturas oficiais aprovadas.'}
                 </p>
                 {episode.pronunciationGuides && episode.pronunciationGuides.length > 0 && (
-                  <div className="border-t border-[#E5E8E4] pt-2">
-                    <strong className="block mb-1">Guia de pronúncia:</strong>
+                  <div className="border-t border-[#E8E4D8] dark:border-[#255240] pt-2">
+                    <strong className="block mb-1 text-[#102C22] dark:text-[#F7F5EE]">Guia de pronúncia:</strong>
                     {episode.pronunciationGuides.map((g, idx) => (
                       <p key={idx}>
                         <span className="font-mono">{g.written}</span> → {g.spoken}
@@ -758,19 +773,22 @@ export function ScriptWorkspace({
 
             {inspectorTab === 'fontes' && (
               <div className="space-y-2.5">
-                <p className="text-xs text-[#5E6760]">
+                <p className="text-xs text-[#586F64] dark:text-[#9CB4A8]">
                   Fontes consultadas (exibidas fora do texto falado):
                 </p>
                 {episode.consultedSources.length === 0 ? (
-                  <p className="text-xs text-[#68726B]">
+                  <p className="text-xs text-[#586F64] dark:text-[#9CB4A8]">
                     Nenhuma fonte externa registrada neste roteiro.
                   </p>
                 ) : (
                   episode.consultedSources.map((src, idx) => (
-                    <div key={idx} className="rounded-md border border-[#E2E6E1] p-3 text-xs space-y-1">
-                      <div className="font-semibold text-[#141816]">{src.title}</div>
-                      <p className="text-[#3C443F]">{src.supportedInfo}</p>
-                      <div className="flex flex-wrap gap-x-2 text-[11px] text-[#68726B]">
+                    <div
+                      key={idx}
+                      className="rounded-md border border-[#E8E4D8] dark:border-[#255240] bg-[#FBF9F4] dark:bg-[#122F24] p-3 text-xs space-y-1"
+                    >
+                      <div className="font-semibold text-[#102C22] dark:text-[#F7F5EE]">{src.title}</div>
+                      <p className="text-[#374E44] dark:text-[#D4DFD8]">{src.supportedInfo}</p>
+                      <div className="flex flex-wrap gap-x-2 text-[11px] text-[#586F64] dark:text-[#9CB4A8]">
                         {src.nature && <span>{src.nature}</span>}
                         {src.publishedDate && <span>Publicação: {src.publishedDate}</span>}
                         {src.eventDate && <span>Fato: {src.eventDate}</span>}
@@ -781,7 +799,7 @@ export function ScriptWorkspace({
                           href={safeHref(src.url)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0D6B3A] hover:underline"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#174C36] dark:text-[#8BCF36] hover:underline"
                         >
                           Abrir fonte <ExternalLink className="h-3 w-3" />
                         </a>
@@ -795,13 +813,15 @@ export function ScriptWorkspace({
             {inspectorTab === 'pendencias' && (
               <div className="space-y-2">
                 {episode.pendingItems.length === 0 ? (
-                  <p className="text-xs text-[#0D6B3A]">Nenhuma pendência registrada.</p>
+                  <p className="text-xs font-medium text-[#174C36] dark:text-[#8BCF36]">
+                    Nenhuma pendência registrada.
+                  </p>
                 ) : (
                   <ul className="space-y-2">
                     {episode.pendingItems.map((item, idx) => (
                       <li
                         key={idx}
-                        className="rounded-md border border-[#F2DFB4] bg-[#FFFBEB] p-2.5 text-xs text-[#78350F]"
+                        className="rounded-md border border-[#FFC629]/60 bg-[#FFC629]/15 dark:bg-[#FFC629]/12 p-2.5 text-xs text-[#6B4100] dark:text-[#FFE08A]"
                       >
                         {item}
                       </li>
@@ -809,10 +829,12 @@ export function ScriptWorkspace({
                   </ul>
                 )}
                 {episode.pronunciationGuides && episode.pronunciationGuides.length > 0 && (
-                  <div className="border-t border-[#E5E8E4] pt-3">
-                    <p className="text-xs font-semibold text-[#141816] mb-1">Apoio de pronúncia (e-mails/nomes)</p>
+                  <div className="border-t border-[#E8E4D8] dark:border-[#255240] pt-3">
+                    <p className="text-xs font-semibold text-[#102C22] dark:text-[#F7F5EE] mb-1">
+                      Apoio de pronúncia (e-mails/nomes)
+                    </p>
                     {episode.pronunciationGuides.map((g, i) => (
-                      <p key={i} className="text-xs text-[#525B55]">
+                      <p key={i} className="text-xs text-[#374E44] dark:text-[#D4DFD8]">
                         {g.written} → <strong>{g.spoken}</strong>
                       </p>
                     ))}
