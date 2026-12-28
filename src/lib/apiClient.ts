@@ -70,7 +70,10 @@ export async function parseApiResponse<T = Record<string, any>>(
     throw new Error(resp.ok ? 'O servidor retornou uma resposta vazia.' : fallbackError);
   }
 
-  throw new Error(
-    `${fallbackError} (HTTP ${resp.status}: resposta inesperada do servidor).`
-  );
+  const plainCodeMatch = trimmed.match(/\b(FUNCTION_INVOCATION_FAILED|FUNCTION_INVOCATION_TIMEOUT|ERR_[A-Z_]+|INTERNAL_SERVER_ERROR)\b/);
+  const detail = plainCodeMatch
+    ? `HTTP ${resp.status}: ${plainCodeMatch[1]}`
+    : `HTTP ${resp.status}: resposta inesperada do servidor`;
+
+  throw new Error(`${fallbackError} (${detail}).`);
 }
