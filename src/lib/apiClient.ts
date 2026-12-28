@@ -43,8 +43,16 @@ export async function parseApiResponse<T = Record<string, any>>(
       trimmed
     )
   ) {
+    let routeLabel = '';
+    try {
+      if (resp.url) {
+        routeLabel = ` (${new URL(resp.url).pathname})`;
+      }
+    } catch {
+      routeLabel = '';
+    }
     throw new Error(
-      'O servidor da API não respondeu nesta rota (HTTP 404). Verifique se o backend está ativo e tente novamente.'
+      `O servidor da API não respondeu nesta rota${routeLabel} (HTTP 404). Verifique se você está acessando a URL com o backend Express ativo (ex.: preview de desenvolvimento) e tente novamente.`
     );
   }
 
