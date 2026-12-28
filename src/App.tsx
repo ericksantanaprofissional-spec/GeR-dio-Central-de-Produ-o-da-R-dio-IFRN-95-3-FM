@@ -32,6 +32,7 @@ import {
   upsertEpisode,
 } from './lib/storage';
 import { canFinalizeEpisode, validateEpisode } from './lib/validators';
+import { parseApiResponse } from './lib/apiClient';
 import { DashboardView } from './components/DashboardView';
 import { HistoryView } from './components/HistoryView';
 import { SettingsView } from './components/SettingsView';
@@ -281,10 +282,7 @@ export default function App() {
           wordsPerMinute: settings.wordsPerMinute,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Erro ao gerar o roteiro.');
-      }
+      const data = await parseApiResponse(resp, 'Erro ao gerar o roteiro.');
 
       const nextEp: EpisodeRecord = {
         ...activeEpisode,

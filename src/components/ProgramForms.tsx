@@ -12,6 +12,7 @@ import {
   checkDateFreshness,
 } from '../lib/validators';
 import { GeRadioPictogram } from './brand/GeRadioPictograms';
+import { parseApiResponse } from '../lib/apiClient';
 
 const inputClass = 'gr-input';
 const labelClass = 'gr-label';
@@ -610,8 +611,7 @@ export function RespondeRepassaFormPanel({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ area: form.areaCategoria }),
       });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Erro ao sugerir temas.');
+      const data = await parseApiResponse(resp, 'Erro ao sugerir temas.');
       setSuggestions(data.themes || []);
       onNotify('Temas sugeridos! Clique em um para aplicar ou edite livremente.', 'success');
     } catch (err) {

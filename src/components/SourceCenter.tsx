@@ -21,6 +21,7 @@ import type {
   SourceProcessingStatus,
 } from '../types';
 import { safeHref } from '../lib/urlSafety';
+import { parseApiResponse } from '../lib/apiClient';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GeRadioPictogram } from './brand/GeRadioPictograms';
 
@@ -122,10 +123,7 @@ export function SourceCenter({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Erro ao processar URL.');
-      }
+      const data = await parseApiResponse(resp, 'Erro ao processar URL.');
 
       const updatedItem: SourceItem = {
         ...draftItem,
@@ -207,10 +205,7 @@ export function SourceCenter({
           base64Data,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Falha ao enviar arquivo.');
-      }
+      const data = await parseApiResponse(resp, 'Falha ao enviar arquivo.');
 
       const updatedItem: SourceItem = {
         ...draftItem,
@@ -339,10 +334,7 @@ export function SourceCenter({
           formContext,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        throw new Error(data.error || 'Erro ao extrair ficha de apuração.');
-      }
+      const data = await parseApiResponse(resp, 'Erro ao extrair ficha de apuração.');
       const nextSheet: FactSheet = {
         extractedAt: data.extractedAt || new Date().toISOString(),
         fields: (data.fields || []).map((f: Record<string, string>, idx: number) => ({

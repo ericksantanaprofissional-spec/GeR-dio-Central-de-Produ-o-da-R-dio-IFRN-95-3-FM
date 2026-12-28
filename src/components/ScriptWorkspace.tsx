@@ -28,6 +28,7 @@ import {
   formatIsoDatePtBr,
 } from '../lib/validators';
 import { safeHref } from '../lib/urlSafety';
+import { parseApiResponse } from '../lib/apiClient';
 import { PROGRAM_META } from '../lib/editorialRules';
 import { GeRadioPictogram } from './brand/GeRadioPictograms';
 
@@ -115,8 +116,7 @@ export function ScriptWorkspace({
           wordsPerMinute,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Erro ao revisar roteiro.');
+      const data = await parseApiResponse(resp, 'Erro ao revisar roteiro.');
 
       onEpisodeChange({
         ...episode,
@@ -169,8 +169,7 @@ export function ScriptWorkspace({
           wordsPerMinute,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Erro ao regenerar seção.');
+      const data = await parseApiResponse(resp, 'Erro ao regenerar seção.');
 
       const replaced = episode.scriptText.replace(sec.text, data.revisedText);
       onEpisodeChange({

@@ -14,6 +14,7 @@ import {
 import type { CinemaNewsItem, PlanoSequenciaForm } from '../types';
 import { formatDuration, formatIsoDatePtBr, getSuggestedEditorialWeek } from '../lib/validators';
 import { safeHref } from '../lib/urlSafety';
+import { parseApiResponse } from '../lib/apiClient';
 
 const inputClass = 'gr-input';
 const labelClass = 'gr-label';
@@ -60,15 +61,10 @@ export function PlanoSequenciaPanel({
           queryExtra: newsQueryExtra.trim() || undefined,
         }),
       });
-      const data = await resp.json();
-      if (!resp.ok) {
-        onChange({
-          ...form,
-          giroAviso: data.error || 'Pesquisa indisponível. Adicione notícias manualmente.',
-        });
-        onNotify(data.error || 'Pesquisa web indisponível.', 'error');
-        return;
-      }
+      const data = await parseApiResponse(
+        resp,
+        'Pesquisa indisponível. Adicione notícias manualmente.'
+      );
 
       const incoming: CinemaNewsItem[] = Array.isArray(data.noticias) ? data.noticias : [];
       const manualExisting = form.noticias.filter((n) => n.origem === 'equipe');
@@ -92,10 +88,13 @@ export function PlanoSequenciaPanel({
         incoming.length > 0 ? 'success' : 'info'
       );
     } catch (err) {
-      onNotify(
-        err instanceof Error ? err.message : 'Falha de rede na pesquisa de notícias.',
-        'error'
-      );
+      const msg =
+        err instanceof Error ? err.message : 'Falha de rede na pesquisa de notícias.';
+      onChange({
+        ...form,
+        giroAviso: msg,
+      });
+      onNotify(msg, 'error');
     } finally {
       setSearchingNews(false);
     }
