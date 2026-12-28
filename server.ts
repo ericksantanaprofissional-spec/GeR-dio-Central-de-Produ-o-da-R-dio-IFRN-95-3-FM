@@ -1229,46 +1229,46 @@ Responda APENAS com um objeto JSON no formato:
   }
 });
 
-async function startServer() {
-  // Always return JSON for unmatched /api routes
-  app.all('/api/*', (req, res) => {
-    res.status(404).json({
-      error: `Endpoint de API não encontrado (${req.method} ${req.path}).`,
-    });
+// Always return JSON for unmatched /api routes
+app.all('/api/*', (req, res) => {
+  res.status(404).json({
+    error: `Endpoint de API não encontrado (${req.method} ${req.path}).`,
   });
+});
 
-  // Always return JSON for errors on /api (including body-parser 413 / invalid JSON)
-  app.use(
-    (
-      err: unknown,
-      req: express.Request,
-      res: express.Response,
-      next: express.NextFunction
-    ) => {
-      if (!req.path.startsWith('/api')) {
-        next(err);
-        return;
-      }
-      const e = err as { status?: number; type?: string; message?: string };
-      const status = typeof e?.status === 'number' ? e.status : 500;
-      if (e?.type === 'entity.too.large' || status === 413) {
-        res.status(413).json({
-          error: 'O conteúdo enviado excede o limite máximo permitido (12 MB).',
-        });
-        return;
-      }
-      if (e?.type === 'entity.parse.failed' || (err instanceof SyntaxError && status === 400)) {
-        res.status(400).json({
-          error: 'Os dados enviados estão em formato JSON inválido.',
-        });
-        return;
-      }
-      res.status(status).json({
-        error: e?.message || 'Erro interno ao processar a solicitação na API.',
-      });
+// Always return JSON for errors on /api (including body-parser 413 / invalid JSON)
+app.use(
+  (
+    err: unknown,
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction
+  ) => {
+    if (!req.path.startsWith('/api')) {
+      next(err);
+      return;
     }
-  );
+    const e = err as { status?: number; type?: string; message?: string };
+    const status = typeof e?.status === 'number' ? e.status : 500;
+    if (e?.type === 'entity.too.large' || status === 413) {
+      res.status(413).json({
+        error: 'O conteúdo enviado excede o limite máximo permitido (12 MB).',
+      });
+      return;
+    }
+    if (e?.type === 'entity.parse.failed' || (err instanceof SyntaxError && status === 400)) {
+      res.status(400).json({
+        error: 'Os dados enviados estão em formato JSON inválido.',
+      });
+      return;
+    }
+    res.status(status).json({
+      error: e?.message || 'Erro interno ao processar a solicitação na API.',
+    });
+  }
+);
 
+async function startServer() {
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -1291,7 +1291,11 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Erro fatal ao iniciar servidor:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Erro fatal ao iniciar servidor:', err);
+    process.exit(1);
+  });
+}
+
+export default app;
