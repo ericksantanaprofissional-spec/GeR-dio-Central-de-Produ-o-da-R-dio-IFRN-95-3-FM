@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import http from 'node:http';
 import dns from 'node:dns/promises';
 import express from 'express';
 import path from 'node:path';
@@ -1269,10 +1270,15 @@ app.use(
 );
 
 async function startServer() {
+  const httpServer = http.createServer(app);
+
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        ws: { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -1286,7 +1292,7 @@ async function startServer() {
   }
 
   const port = Number(process.env.PORT || 3000);
-  app.listen(port, '0.0.0.0', () => {
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Rádio IFRN 95,3 FM — Central de Produção ativa na porta ${port}`);
   });
 }
